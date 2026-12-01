@@ -1,0 +1,156 @@
+/* Camada transparente: nada aqui pode capturar o mouse dentro do Owlbear. */
+html,
+body {
+  width: 100%;
+  height: 100%;
+}
+
+body.live,
+body.live * {
+  pointer-events: none !important;
+}
+
+#fx-canvas {
+  position: fixed;
+  inset: 0;
+}
+
+/* Prévia fora do Owlbear: fundo parecido com um mapa */
+body.preview {
+  background:
+    linear-gradient(rgba(255, 255, 255, 0.04) 1px, transparent 1px) 0 0 / 48px 48px,
+    linear-gradient(90deg, rgba(255, 255, 255, 0.04) 1px, transparent 1px) 0 0 / 48px 48px,
+    #1b1f2e;
+  cursor: crosshair;
+}
+
+.preview-panel {
+  position: fixed;
+  top: 12px;
+  left: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 12px;
+  border-radius: var(--radius);
+  background: var(--paper);
+  border: 1px solid var(--border);
+  font-size: 13px;
+  cursor: default;
+}
+
+.preview-panel__domains {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  max-width: 360px;
+}
+
+.preview-panel__domains button {
+  font-size: 12px;
+  padding: 4px 10px;
+  border-left: 4px solid var(--domain);
+}
+
+.preview-panel__domains button.is-active {
+  border-color: var(--accent);
+  border-left-color: var(--domain);
+  background: var(--accent-soft);
+}
+
+/* ---------- Mini carta (fantasma e canto da tela) ---------- */
+.mini {
+  width: 210px;
+  border-radius: 10px;
+  overflow: hidden;
+  background: var(--paper-solid);
+  border: 1px solid var(--border);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+  color: var(--text);
+}
+
+.mini__head {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 7px;
+  background: var(--domain);
+  color: var(--on-domain);
+}
+
+.mini__lvl,
+.mini__cost {
+  height: 20px;
+  min-width: 20px;
+  padding: 0 5px;
+  border-radius: 6px;
+  background: rgba(0, 0, 0, 0.28);
+  color: #fff;
+  font-size: 11px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.mini__domain {
+  flex: 1;
+  text-align: center;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.mini__body {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 8px 10px 9px;
+}
+
+.mini__body strong {
+  font-size: 13px;
+}
+
+.mini__body small {
+  font-size: 11px;
+  color: var(--text-muted);
+}
+
+.mini__body small b {
+  color: var(--text);
+  font-weight: 600;
+}
+
+/* Cartas jogadas no canto inferior direito (acima do indicador de escala do Owlbear) */
+#fx-toasts {
+  position: fixed;
+  right: 16px;
+  bottom: 72px;
+  display: flex;
+  flex-direction: column-reverse;
+  align-items: flex-end;
+  gap: 8px;
+}
+
+.toast {
+  animation: toast-in 0.35s cubic-bezier(0.2, 0.9, 0.3, 1.2);
+  transition: opacity 0.4s, transform 0.4s;
+}
+
+.toast.is-leaving {
+  opacity: 0;
+  transform: translateX(30px);
+}
+
+@keyframes toast-in {
+  from {
+    opacity: 0;
+    transform: translateX(40px) scale(0.95);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}

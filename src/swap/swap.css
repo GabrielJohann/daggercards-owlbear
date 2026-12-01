@@ -1,0 +1,22 @@
+.zone {
+  margin-bottom: 22px;
+}
+
+.zone h2 {
+  margin: 0 0 10px;
+  font-size: 14px;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+
+.zone h2 .muted {
+  font-weight: 400;
+}
+
+.zone .card-grid {
+  min-height: 60px;
+}
+
+.swap-msg {
+  color: #b8f5c4;
+}

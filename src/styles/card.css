@@ -1,0 +1,218 @@
+/* Carta de domínio — visual minimalista: faixa com a cor do domínio, nível, custo, nome e texto. */
+.dc-card {
+  --card-w: 200px;
+  --card-h: 280px;
+  width: var(--card-w);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  flex: none;
+}
+
+.dc-card__frame {
+  position: relative;
+  width: var(--card-w);
+  height: var(--card-h);
+  display: flex;
+  flex-direction: column;
+  border-radius: var(--radius);
+  overflow: hidden;
+  background: var(--paper-solid);
+  border: 1px solid var(--border);
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35);
+  transition: transform 0.15s, opacity 0.15s;
+}
+
+.dc-card__head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 8px;
+  background: var(--domain);
+  color: var(--on-domain);
+}
+
+.dc-card__level {
+  flex: none;
+  min-width: 24px;
+  height: 24px;
+  padding: 0 4px;
+  border-radius: 7px;
+  background: rgba(0, 0, 0, 0.28);
+  color: #fff;
+  font-weight: 700;
+  font-size: 13px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.dc-card__domain {
+  flex: 1;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  text-align: center;
+}
+
+.dc-card__cost {
+  flex: none;
+  height: 24px;
+  padding: 0 7px;
+  border-radius: 7px;
+  background: rgba(0, 0, 0, 0.28);
+  color: #fff;
+  font-size: 12px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  gap: 3px;
+}
+
+.dc-card__title {
+  padding: 9px 10px 6px;
+  border-bottom: 1px solid var(--border);
+}
+
+.dc-card__title h3 {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.dc-card__type {
+  font-size: 10px;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+
+.dc-card__text {
+  flex: 1;
+  overflow-y: auto;
+  padding: 7px 10px 10px;
+  font-size: 10.5px;
+  line-height: 1.4;
+  color: rgba(241, 241, 246, 0.85);
+}
+
+.dc-card__text p {
+  margin: 0 0 5px;
+}
+
+.dc-card__text ul {
+  margin: 0 0 5px;
+  padding-left: 14px;
+}
+
+.dc-card__text strong {
+  color: var(--text);
+}
+
+/* Estado "usada" */
+.dc-card.is-used .dc-card__frame {
+  opacity: 0.55;
+}
+
+.dc-card__used {
+  position: absolute;
+  top: 46px;
+  right: 8px;
+  padding: 2px 8px;
+  border-radius: 6px;
+  background: var(--accent);
+  color: #1b1530;
+  font-size: 10px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+.dc-card.is-selected .dc-card__frame {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 2px var(--accent), 0 4px 14px rgba(0, 0, 0, 0.35);
+}
+
+/* Controles abaixo da carta */
+.dc-card__controls {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 4px;
+}
+
+.dc-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 28px;
+  padding: 0 10px;
+  border-radius: 8px;
+  font-size: 11.5px;
+  border: 1px solid var(--border);
+  background: var(--paper);
+  color: var(--text);
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.dc-chip--check input {
+  accent-color: var(--accent);
+  width: 14px;
+  height: 14px;
+  margin: 0;
+  cursor: inherit;
+}
+
+.dc-chip--check.is-checked {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+
+.dc-chip--hope {
+  color: var(--hope);
+}
+
+.dc-chip--stress {
+  color: var(--stress);
+}
+
+.dc-chip--hope:hover:not(:disabled),
+.dc-chip--stress:hover:not(:disabled) {
+  background: var(--hover);
+}
+
+/* Controle de quantidade variável */
+.dc-stepper {
+  padding: 0 2px;
+  gap: 2px;
+  cursor: default;
+}
+
+.dc-stepper button {
+  height: 24px;
+  min-width: 22px;
+  padding: 0 6px;
+  border: none;
+  background: transparent;
+  color: inherit;
+  border-radius: 6px;
+}
+
+.dc-stepper b {
+  min-width: 14px;
+  text-align: center;
+  font-size: 12px;
+}
+
+.dc-stepper .dc-stepper__go {
+  background: rgba(255, 255, 255, 0.06);
+}
+
+.dc-chip:has(input:disabled),
+.dc-chip:disabled {
+  cursor: default;
+  opacity: 0.55;
+}

@@ -1,0 +1,136 @@
+/* Marcadores de Esperança e Estresse (losangos, como na ficha). */
+.tracker {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.tracker__body {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+}
+
+.tracker__label {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--text);
+}
+
+.tracker__label b {
+  color: var(--text-muted);
+  font-weight: 600;
+  letter-spacing: 0;
+}
+
+.tracker__btn {
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  border-radius: 6px;
+  font-size: 14px;
+  line-height: 1;
+  background: var(--paper);
+}
+
+.tracker__gems {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 3px;
+  max-width: 180px;
+}
+
+.gem {
+  display: block;
+  width: 12px;
+  height: 12px;
+  margin: 2px;
+  padding: 0;
+  border-radius: 2px;
+  transform: rotate(45deg);
+  border: 1.5px solid var(--gem-rim);
+  background: transparent;
+  cursor: pointer;
+}
+
+.gem:hover:not(:disabled) {
+  background: var(--gem-hover);
+}
+
+.gem.is-filled {
+  background: linear-gradient(135deg, var(--gem-light), var(--gem-fill));
+  box-shadow: 0 0 6px var(--gem-glow);
+}
+
+.gem:disabled {
+  opacity: 1;
+  cursor: default;
+}
+
+.tracker--stress {
+  --gem-rim: #6f7a6a;
+  --gem-fill: #3f9a4a;
+  --gem-light: #9fe39a;
+  --gem-glow: rgba(95, 200, 100, 0.45);
+  --gem-hover: rgba(95, 200, 100, 0.2);
+}
+
+.tracker--hope {
+  --gem-rim: #a0742e;
+  --gem-fill: #3f7fd8;
+  --gem-light: #cfe6ff;
+  --gem-glow: rgba(120, 170, 255, 0.45);
+  --gem-hover: rgba(230, 180, 90, 0.2);
+}
+
+/* Seletor do máximo (escolha de cartas e opções) */
+.max-stepper {
+  display: grid;
+  grid-template-columns: 140px auto 1fr;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 12px;
+  border-radius: var(--radius);
+  background: var(--elevated);
+  border: 1px solid var(--border);
+}
+
+.max-stepper + .max-stepper {
+  margin-top: 6px;
+}
+
+.max-stepper__label {
+  font-size: 13px;
+}
+
+.max-stepper__ctrl {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.max-stepper__ctrl button {
+  width: 28px;
+  height: 28px;
+  padding: 0;
+}
+
+.max-stepper__ctrl strong {
+  min-width: 20px;
+  text-align: center;
+}
+
+.max-stepper__preview {
+  justify-content: flex-start;
+  max-width: none;
+}
+
+.max-stepper__preview .gem {
+  width: 9px;
+  height: 9px;
+  cursor: default;
+}

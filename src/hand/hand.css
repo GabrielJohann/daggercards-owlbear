@@ -1,0 +1,396 @@
+/* O iframe do popover é redimensionado para o tamanho exato de .hand-root. */
+#app {
+  display: inline-block;
+}
+
+.hand-root {
+  width: max-content;
+  display: flex;
+}
+
+body.preview {
+  background: #161827;
+}
+
+/* ---------- Minimizado: só o topo das cartas aparece ---------- */
+.peek {
+  align-items: flex-end;
+  gap: 6px;
+  padding: 10px 12px 0;
+}
+
+.peek-card {
+  width: 128px;
+  height: 42px;
+  border-radius: 10px 10px 0 0;
+  background: var(--paper);
+  border: 1px solid var(--border);
+  border-bottom: none;
+  border-top: 3px solid var(--domain);
+  box-shadow: 0 -2px 10px rgba(0, 0, 0, 0.35);
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 0 9px;
+  color: var(--text);
+}
+
+.peek-card.is-used {
+  opacity: 0.5;
+}
+
+.peek-card__lvl {
+  flex: none;
+  min-width: 20px;
+  height: 20px;
+  border-radius: 6px;
+  background: var(--domain);
+  color: #fff;
+  font-size: 11px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.peek-card__name {
+  font-size: 11.5px;
+  font-weight: 600;
+  line-height: 1.15;
+  overflow: hidden;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+}
+
+.peek-empty {
+  padding: 8px 14px;
+  border-radius: 10px 10px 0 0;
+  background: var(--paper);
+  color: var(--text-muted);
+  font-size: 12px;
+}
+
+.peek-deck {
+  height: 38px;
+  padding: 0 10px;
+  border-radius: 10px 10px 0 0;
+  background: var(--paper);
+  border: 1px solid var(--border);
+  border-bottom: none;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+}
+
+.peek-deck .deck__stack {
+  width: 14px;
+  height: 19px;
+}
+
+/* Mestre minimizado */
+.peek--gm {
+  padding-top: 6px;
+}
+
+.gm-pill {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 16px;
+  border-radius: 12px 12px 0 0;
+  background: var(--paper);
+  border: 1px solid var(--border);
+  border-bottom: none;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.gm-pill__count {
+  min-width: 20px;
+  padding: 1px 6px;
+  border-radius: 10px;
+  background: var(--accent);
+  color: #1b1530;
+  font-size: 11px;
+  text-align: center;
+}
+
+/* ---------- Barra simples (sem cartas) ---------- */
+.bar {
+  align-items: center;
+  gap: 12px;
+  margin-top: 4px;
+  padding: 10px 14px;
+  border-radius: var(--radius);
+  background: var(--paper);
+  border: 1px solid var(--border);
+  font-size: 13px;
+}
+
+/* ---------- Expandido ---------- */
+.hand {
+  display: flex;
+  align-items: flex-end;
+  gap: 12px;
+  padding: 14px 14px 6px;
+}
+
+/*
+ * Fundo da mão expandida (jogador e mestre): roxo-escuro discreto e translúcido, para as
+ * cartas se destacarem do mapa sem chamar atenção.
+ */
+.hand-root.hand,
+.hand-root.gm {
+  background: rgba(30, 22, 50, 0.72);
+  border: 1px solid rgba(187, 153, 255, 0.14);
+  border-radius: 18px;
+  box-shadow: 0 10px 40px rgba(10, 6, 24, 0.45);
+  backdrop-filter: blur(6px);
+}
+
+.hand-root.gm {
+  padding-bottom: 6px;
+}
+
+/* Marcadores de Estresse e Esperança, à esquerda das cartas */
+.hand__resources {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 10px 8px;
+  margin-bottom: 40px;
+  border-radius: var(--radius);
+  background: var(--paper);
+  border: 1px solid var(--border);
+}
+
+.peek-res {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 1px;
+  height: 42px;
+  padding: 0 10px;
+  border-radius: 10px 10px 0 0;
+  background: var(--paper);
+  border: 1px solid var(--border);
+  border-bottom: none;
+  font-size: 11px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.peek-res__hope {
+  color: #8fbaff;
+}
+
+.peek-res__stress {
+  color: #8fd88a;
+}
+
+.hand__cards {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+}
+
+.hand__cards .dc-card__frame:hover {
+  transform: translateY(-4px);
+}
+
+/* Arrastar carta para o mapa */
+.dc-card.is-draggable .dc-card__frame {
+  cursor: grab;
+  touch-action: none;
+}
+
+.dc-card__frame.is-dragging {
+  cursor: grabbing;
+  transition: none;
+  z-index: 10;
+  box-shadow: 0 0 0 2px var(--domain), 0 14px 30px rgba(0, 0, 0, 0.5);
+}
+
+/* Fora da mão: a carta segue o cursor por cima do mapa. */
+.dc-card__frame.is-outside {
+  box-shadow: 0 0 0 2px var(--domain), 0 0 24px var(--domain), 0 18px 36px rgba(0, 0, 0, 0.55);
+}
+
+/*
+ * Mão expandida: a janela cobre a tela (transparente) e as cartas ficam embaixo, ao centro.
+ * Assim arrastar uma carta não exige mudar o tamanho da janela.
+ */
+body.fullscreen {
+  width: 100vw;
+  height: 100vh;
+}
+
+body.dragging {
+  cursor: grabbing;
+}
+
+/* Enquanto a janela da mão muda de tamanho, o conteúdo fica oculto (evita o "piscar" no canto). */
+body.is-resizing #app {
+  visibility: hidden;
+}
+
+body.fullscreen #app {
+  position: fixed;
+  left: 50%;
+  bottom: 0;
+  transform: translateX(-50%);
+}
+
+.hand__hint {
+  font-size: 10.5px;
+  color: var(--text-muted);
+  text-align: center;
+  line-height: 1.3;
+}
+
+.hand__empty {
+  padding: 30px 24px;
+  border-radius: var(--radius);
+  background: var(--paper);
+  color: var(--text-muted);
+}
+
+.hand__side {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 6px;
+  width: 92px;
+  padding-bottom: 4px;
+}
+
+.hand__meta {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  padding: 6px 8px;
+  border-radius: 8px;
+  background: var(--paper);
+  border: 1px solid var(--border);
+  font-size: 11px;
+  color: var(--text-muted);
+  text-align: center;
+}
+
+.hand__meta strong {
+  color: var(--text);
+  font-size: 12px;
+}
+
+.hand__edit {
+  font-size: 12px;
+  padding: 5px 10px;
+  background: var(--paper);
+}
+
+/* Pequeno baralho (reserva) */
+.deck {
+  padding: 10px 6px 8px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  border-radius: var(--radius);
+  background: var(--paper);
+}
+
+.deck.is-active {
+  border-color: var(--accent);
+}
+
+.deck strong {
+  font-size: 15px;
+}
+
+.deck small {
+  font-size: 11px;
+  color: var(--text-muted);
+}
+
+.deck__stack {
+  position: relative;
+  width: 30px;
+  height: 40px;
+  display: block;
+}
+
+.deck__stack i {
+  position: absolute;
+  inset: 0;
+  border-radius: 5px;
+  border: 1px solid rgba(187, 153, 255, 0.6);
+  background: #3a3360;
+}
+
+.deck__stack i:nth-child(1) {
+  transform: translate(-4px, 3px) rotate(-8deg);
+  opacity: 0.6;
+}
+
+.deck__stack i:nth-child(2) {
+  transform: translate(3px, 1px) rotate(6deg);
+  opacity: 0.8;
+}
+
+/* ---------- Mestre expandido ---------- */
+.gm {
+  flex-direction: column;
+  align-items: stretch;
+}
+
+.gm__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin: 6px 14px 0;
+  padding: 6px 8px;
+  border-radius: var(--radius);
+  background: var(--paper);
+  border: 1px solid var(--border);
+}
+
+.gm__tabs {
+  display: flex;
+  gap: 4px;
+  flex-wrap: wrap;
+}
+
+.gm-tab {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  padding: 4px 10px;
+  background: transparent;
+  border-color: transparent;
+}
+
+.gm-tab.is-active {
+  background: var(--accent-soft);
+  border-color: var(--accent);
+}
+
+.gm-tab__dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #666;
+}
+
+.gm-tab__dot.is-online {
+  background: #4cd964;
+}
+
+.gm__info {
+  font-size: 12px;
+  color: var(--text-muted);
+  white-space: nowrap;
+}

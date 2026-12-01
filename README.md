@@ -1,0 +1,72 @@
+# DaggerCards — extensão para o Owlbear Rodeo
+
+Ferramenta que mostra a "mão" de cartas de domínio (Daggerheart) de cada jogador na parte de baixo da tela.
+
+## Rodando em desenvolvimento
+
+```bash
+npm install
+npm run dev
+```
+
+No Owlbear Rodeo: **Perfil → Extensions → Add Custom Extension** e informe
+`http://localhost:5173/manifest.json`. Depois ative a extensão na sala.
+
+As páginas também abrem direto no navegador com dados de exemplo (modo preview, sem Owlbear):
+
+- `http://localhost:5173/hand.html` — mão minimizada (passe o mouse para expandir)
+- `http://localhost:5173/hand.html?expanded` — mão expandida
+- `http://localhost:5173/hand.html?expanded&role=gm` — visão do mestre
+- `http://localhost:5173/setup.html` (ou `?new`) — escolha de classe/nível/cartas
+- `http://localhost:5173/swap.html` — baralho reserva / trocas
+- `http://localhost:5173/fx.html` — prévia dos efeitos: escolha um domínio e clique na tela
+
+## Build
+
+```bash
+npm run build
+```
+
+Gera `dist/`, que pode ser hospedado em qualquer host estático (Vercel, Netlify, GitHub Pages...).
+O manifest fica em `<url-do-host>/manifest.json`.
+
+## Estrutura
+
+| Arquivo | Função |
+| --- | --- |
+| `public/manifest.json` | Manifest da extensão (`background_url` aponta para `background.html`) |
+| `src/background/main.ts` | Registra a ferramenta, o modo "Mão de cartas" e a ação "Escolher cartas"; mostra avisos de Esperança/Estresse |
+| `src/hand/main.ts` | Popover da mão (jogador) e visão das mãos dos jogadores (mestre) |
+| `src/setup/main.ts` | Modal de escolha de classe, nível e cartas |
+| `src/swap/main.ts` | Modal do baralho reserva (trocar cartas entre reserva e mão) |
+| `src/fx/pixelTopDown.ts` + `pixel.ts` | Catálogo de 22 animações em pixel art vistas de cima (fogo, gelo, água, raio, veneno, luz, sombra…) e as variações oferecidas por domínio (`DOMAIN_VARIANTS`). Usa o motor da [pixelfx](https://github.com/patch-gg/pixelfx) (MIT, copiado em `src/vendor/pixelfx` — ver `SOURCE.md`) |
+| `src/i18n/` | Idiomas (português/inglês): `strings.ts` tem os textos da interface; `content.ts` dá nomes/textos das cartas no idioma escolhido. A escolha fica no navegador de cada pessoa |
+| `src/data/cards/en/<domínio>.ts` | Tradução das cartas para o inglês (nome + texto), ligada à carta pelo nome em português |
+| `src/fx/factory.ts` | Escolhe a animação de cada carta conforme as opções do jogador (variação por domínio ou "Clássico") |
+| `src/shared/resources.ts` + `resourceUi.ts` | Marcadores de Esperança e Estresse (máximos configuráveis, losangos na mão) |
+| `src/fx/main.ts` + `effects.ts` | Camada transparente (modal em tela cheia que não bloqueia o mouse) com os efeitos das cartas jogadas, a carta fantasma do arrasto e a carta jogada no canto inferior direito |
+| `src/shared/storage.ts` | Leitura/gravação do estado de cada jogador na metadata da sala |
+| `src/data/cards/<domínio>.ts` | As 189 cartas de domínio (21 por domínio), uma por linha `c(nível, tipo, custo, nome, texto)` |
+| `src/data/cards/builder.ts` | Detecta os controles da carta pelo texto ("uma vez por descanso" → Usada, "gaste N Esperança", "marque N Fadiga") |
+| `src/data/classes.ts` / `domains.ts` | Classes (provisórias) e domínios com suas cores |
+
+### Controles das cartas
+
+Os controles abaixo de cada carta são detectados automaticamente pelo texto. Para corrigir uma carta,
+passe `{ controls: [...] }` como último argumento de `c(...)`, por exemplo
+`{ controls: [USED, hope("var")] }` (caixa "Usada" + gasto variável de Esperança).
+Cartas com `{ noLimit: true }` não contam no limite de 5 da mão e não podem ir para a reserva.
+
+## Como os dados são salvos
+
+Cada jogador tem uma chave na metadata da sala: `com.daggercards/player/<playerId>`, com classe,
+nível, cartas da mão (máx. 5), cartas da reserva e cartas marcadas como usadas. Isso persiste entre
+sessões e permite que o mestre veja as mãos de todos.
+
+## Licença e créditos
+
+- O código do DaggerCards está sob a licença MIT — veja [LICENSE](LICENSE).
+- `src/vendor/pixelfx/` é uma cópia do [pixelfx](https://github.com/patch-gg/pixelfx), também MIT,
+  com a licença e os avisos originais na própria pasta (`LICENSE`, `NOTICE.md`, `SOURCE.md`).
+- Daggerheart e os textos das cartas de domínio pertencem à Darrington Press / Critical Role.
+  Este é um projeto de fã, sem fins lucrativos e não oficial, sem vínculo com a Darrington Press.

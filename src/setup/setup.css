@@ -1,0 +1,112 @@
+.step {
+  margin-bottom: 22px;
+}
+
+.step h2 {
+  margin: 0 0 10px;
+  font-size: 14px;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--text-muted);
+}
+
+.step--inline {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.step--inline h2 {
+  margin: 0;
+}
+
+.class-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
+  gap: 8px;
+}
+
+.class-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+  padding: 10px 12px;
+  text-align: left;
+}
+
+.class-btn.is-active {
+  border-color: var(--accent);
+  background: var(--bg-hover);
+  box-shadow: 0 0 0 1px var(--accent);
+}
+
+.class-btn__domains {
+  display: flex;
+  gap: 4px;
+  flex-wrap: wrap;
+}
+
+.class-btn__hint {
+  font-size: 11px;
+}
+
+.step__hint {
+  margin: -4px 0 8px;
+  font-size: 12px;
+}
+
+/* Escolha de domínios da classe Custom */
+.custom-domains {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-top: 10px;
+  padding: 10px 12px;
+  border-radius: var(--radius);
+  background: var(--elevated);
+  border: 1px dashed var(--border);
+  font-size: 12px;
+}
+
+.custom-domains__list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.domain-chip {
+  font-size: 12px;
+  padding: 4px 12px;
+  border-left: 4px solid var(--domain);
+}
+
+.domain-chip.is-active {
+  background: var(--domain);
+  border-color: var(--domain);
+  color: #fff;
+  text-shadow: 0 1px 1px rgba(0, 0, 0, 0.5);
+}
+
+.domain {
+  margin-bottom: 18px;
+}
+
+.domain__title {
+  margin: 0 0 10px;
+  padding-left: 10px;
+  border-left: 4px solid var(--domain);
+  font-size: 16px;
+}
+
+.domain__title .muted {
+  font-size: 12px;
+  font-weight: 400;
+}
+
+.empty-hint {
+  padding: 20px;
+  border: 1px dashed var(--border);
+  border-radius: var(--radius);
+  text-align: center;
+}
