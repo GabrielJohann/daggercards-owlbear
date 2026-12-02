@@ -78,7 +78,7 @@ export function defineDomain(domain: DomainId, raws: RawCard[]): CardDef[] {
     domain,
     level: raw.level,
     type: raw.type,
-    recallCost: raw.cost,
+    swapCost: raw.cost,
     text: raw.text,
     controls: raw.controls ?? deriveControls(raw.text),
     noLimit: raw.noLimit,

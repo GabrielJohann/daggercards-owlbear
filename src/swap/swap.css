@@ -20,3 +20,42 @@
 .swap-msg {
   color: #b8f5c4;
 }
+
+/* Pergunta "está num descanso?" antes de puxar uma carta com custo de troca */
+.rest-dialog {
+  position: fixed;
+  inset: 0;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  background: rgba(10, 12, 20, 0.6);
+}
+
+.rest-dialog__box {
+  max-width: 460px;
+  padding: 20px 22px 18px;
+  border-radius: var(--radius);
+  background: var(--paper-solid);
+  border: 1px solid var(--accent);
+  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.5);
+}
+
+.rest-dialog__box h2 {
+  margin: 0 0 8px;
+  font-size: 16px;
+}
+
+.rest-dialog__box p {
+  margin: 0 0 16px;
+  font-size: 13.5px;
+  line-height: 1.45;
+}
+
+.rest-dialog__actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 8px;
+}

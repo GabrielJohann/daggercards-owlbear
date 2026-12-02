@@ -4,12 +4,13 @@ import "../styles/card.css";
 import "../styles/modal.css";
 import "./swap.css";
 import { countTowardLimit, countsTowardLimit, getCard } from "../data/cards";
-import { renderCard } from "../shared/cardView";
+import { escapeHtml, renderCard } from "../shared/cardView";
+import { resourcesOf } from "../shared/resources";
 import { renderKeepingScroll } from "../shared/dom";
-import { MAX_HAND, SWAP_MODAL_ID } from "../shared/constants";
+import { MAX_HAND, SPEND_CHANNEL, SWAP_MODAL_ID } from "../shared/constants";
 import { previewStates } from "../shared/preview";
 import { loadPlayerState, onStatesChange, savePlayerStateSince } from "../shared/storage";
-import type { CardDef, PlayerCardState } from "../shared/types";
+import type { CardDef, PlayerCardState, SpendMessage } from "../shared/types";
 import { onLangChange, t } from "../i18n";
 import { cardName } from "../i18n/content";
 
@@ -24,9 +25,14 @@ interface SwapView {
   vaultPick?: string;
   handPick?: string;
   message?: string;
+  /** Troca esperando a resposta "está num descanso?" (carta da reserva com custo de troca). */
+  pending?: "swap" | "to-hand";
 }
 
 const view: SwapView = {};
+
+/** Custo de troca da carta que vai sair da reserva. */
+const swapCostOf = (id: string | undefined) => (id ? (getCard(id)?.swapCost ?? 0) : 0);
 
 function cardsOf(ids: string[]): CardDef[] {
   return ids.map(getCard).filter((c): c is CardDef => Boolean(c));
@@ -103,7 +109,71 @@ function render() {
           <button data-action="close">${t("swap.close")}</button>
         </div>
       </footer>
+      ${renderRestDialog()}
     </div>`);
+}
+
+/** Pergunta se a troca é feita num descanso (no descanso não se marca o custo de troca). */
+function renderRestDialog(): string {
+  if (!view.pending || !view.vaultPick) return "";
+  const cost = swapCostOf(view.vaultPick);
+  return `
+    <div class="rest-dialog" role="dialog" aria-modal="true">
+      <div class="rest-dialog__box">
+        <h2>${t("swap.restTitle")}</h2>
+        <p>${t("swap.restQuestion", { card: escapeHtml(nameOf(view.vaultPick)), n: cost })}</p>
+        <div class="rest-dialog__actions">
+          <button data-action="rest-cancel">${t("swap.restCancel")}</button>
+          <button data-action="rest-yes">${t("swap.restYes")}</button>
+          <button class="primary" data-action="rest-no">◆ ${t("swap.restNo", { n: cost })}</button>
+        </div>
+      </div>
+    </div>`;
+}
+
+/**
+ * Fora de um descanso, puxar uma carta da reserva marca o custo de troca em Estresse
+ * (até o máximo). Devolve o estado com os marcadores atualizados e o texto para a mensagem.
+ */
+function payCost(state: PlayerCardState, cardId: string, rest: boolean): { state: PlayerCardState; note: string } {
+  const cost = swapCostOf(cardId);
+  if (rest || cost <= 0) return { state, note: "" };
+  const r = resourcesOf(state);
+  const free = r.stressMax - r.stress;
+  const marked = Math.min(free, cost);
+  if (free <= 0) notify(t("notice.stressFull"));
+  else if (marked < cost) notify(t("notice.stressCapped", { free }));
+  if (marked <= 0) return { state, note: "" };
+  r.stress += marked;
+  announce(state, cardId, marked);
+  return { state: { ...state, resources: r }, note: ` ${t("swap.stressMarked", { n: marked })}` };
+}
+
+function notify(message: string) {
+  if (LIVE) OBR.notification.show(message, "WARNING");
+  else console.warn("[preview]", message);
+}
+
+/** Avisa a mesa (como os botões das cartas): "Fulano: Marcou 1 Estresse — Carta". */
+function announce(state: PlayerCardState, cardId: string, amount: number) {
+  const card = getCard(cardId);
+  const msg: SpendMessage = { playerName: state.playerName, cardId, cardName: card?.name ?? cardId, resource: "stress", amount };
+  if (LIVE) OBR.broadcast.sendMessage(SPEND_CHANNEL, msg, { destination: "ALL" });
+  else console.info("[preview] spend", msg);
+}
+
+/** Botões Trocar / Mover para a mão: com custo de troca, pergunta antes se é um descanso. */
+function request(kind: "swap" | "to-hand") {
+  if (swapCostOf(view.vaultPick) > 0) {
+    view.pending = kind;
+    render();
+  } else run(kind, true);
+}
+
+function run(kind: "swap" | "to-hand", rest: boolean) {
+  view.pending = undefined;
+  if (kind === "swap") swap(rest);
+  else moveToHand(rest);
 }
 
 async function commit(next: PlayerCardState, message: string) {
@@ -117,25 +187,27 @@ async function commit(next: PlayerCardState, message: string) {
   if (LIVE) await savePlayerStateSince(next, base);
 }
 
-function swap() {
-  const state = view.state;
+function swap(rest: boolean) {
+  const current = view.state;
   const { vaultPick, handPick } = view;
-  if (!state || !vaultPick || !handPick) return;
+  if (!current || !vaultPick || !handPick) return;
+  const { state, note } = payCost(current, vaultPick, rest);
   const hand = state.hand.map((id) => (id === handPick ? vaultPick : id));
   const vault = state.vault.map((id) => (id === vaultPick ? handPick : id));
   commit(
     { ...state, hand, vault },
-    t("swap.swapped", { in: nameOf(vaultPick), out: nameOf(handPick) }),
+    t("swap.swapped", { in: nameOf(vaultPick), out: nameOf(handPick) }) + note,
   );
 }
 
-function moveToHand() {
-  const state = view.state;
+function moveToHand(rest: boolean) {
+  const current = view.state;
   const id = view.vaultPick;
-  if (!state || !id || (countsTowardLimit(id) && countTowardLimit(state.hand) >= MAX_HAND)) return;
+  if (!current || !id || (countsTowardLimit(id) && countTowardLimit(current.hand) >= MAX_HAND)) return;
+  const { state, note } = payCost(current, id, rest);
   commit(
     { ...state, hand: [...state.hand, id], vault: state.vault.filter((x) => x !== id) },
-    t("swap.movedToHand", { card: nameOf(id) }),
+    t("swap.movedToHand", { card: nameOf(id) }) + note,
   );
 }
 
@@ -166,10 +238,20 @@ app.addEventListener("click", (event) => {
       render();
       break;
     case "swap":
-      swap();
+      request("swap");
       break;
     case "to-hand":
-      moveToHand();
+      request("to-hand");
+      break;
+    case "rest-yes":
+      if (view.pending) run(view.pending, true);
+      break;
+    case "rest-no":
+      if (view.pending) run(view.pending, false);
+      break;
+    case "rest-cancel":
+      view.pending = undefined;
+      render();
       break;
     case "to-vault":
       moveToVault();

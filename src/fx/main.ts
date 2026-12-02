@@ -126,7 +126,7 @@ function miniCard(card: CardDef, footer: string) {
       <div class="mini__head">
         <span class="mini__lvl">${card.level}</span>
         <span class="mini__domain">${escapeHtml(cardHeadLabel(card))}</span>
-        <span class="mini__cost">${RESOURCE_ICON.stress} ${card.recallCost}</span>
+        <span class="mini__cost">${RESOURCE_ICON.stress} ${card.swapCost}</span>
       </div>
       <div class="mini__body">
         <strong>${escapeHtml(cardName(card))}</strong>

@@ -71,14 +71,23 @@ sessões e permite que o mestre veja as mãos de todos.
 
 O mestre abre **Criar carta** (botão na visão do mestre ou ação na barra da ferramenta) e cria:
 
-- **Carta de domínio**: domínio, tipo, nível, custo de recordar, descrição e controles (Esperança,
+- **Carta de domínio**: domínio, tipo, nível, custo de troca, descrição e controles (Esperança,
   Estresse, caixa Usada ou nenhum). Pode entrar no **catálogo** (aparece em "Escolher cartas" para
   todos com o domínio ou para um jogador) e/ou ser **enviada direto** — vai para a mão, ou para a
   reserva se a mão estiver cheia. Conta no limite de 5 da mão.
 - **Pergaminho**: sem domínio (o mestre só escolhe qual efeito visual aparece no mapa), com nível,
   custo, descrição e controles. Não conta no limite da mão. Com **Uso único**, ao ser usado (botão
   "Usar" ou jogado no mapa) ele sai da mão e volta para a reserva, de onde pode ser puxado de novo.
-- **Item**: só nome e descrição; aparece no monte **Itens** ao lado da reserva.
+- **Item**: só nome e descrição; aparece no monte **Itens** ao lado da reserva. Com **Uso único**,
+  o botão "Usar" tira o item do jogador (ele continua na biblioteca do mestre).
+
+No catálogo e no envio aparecem só os jogadores que estão na sala agora.
+
+## Custo de troca
+
+Ao puxar uma carta da reserva para a mão (Trocar ou Mover para a mão), se o custo de troca for 1
+ou mais, o jogador responde se está num descanso. No descanso não há custo; fora dele o custo é
+marcado automaticamente no Estresse (até o máximo) e a mesa recebe o aviso.
 
 Tudo fica na biblioteca do mestre, numa única chave da sala (`com.daggercards/custom`); os jogadores
 guardam só os ids (`x-…`). Excluir uma carta da biblioteca também a tira de todos os jogadores. A

@@ -40,6 +40,7 @@ export function previewCustomCards(): CustomCardData[] {
       kind: "item",
       name: "Poção de Cura Menor",
       text: "Beba para recuperar 1d4 Pontos de Vida.",
+      singleUse: true,
       createdAt: 3,
     },
     {

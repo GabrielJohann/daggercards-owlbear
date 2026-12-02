@@ -290,15 +290,22 @@ body.fullscreen #app {
   background: var(--paper);
 }
 
-/* Pequeno baralho (reserva) */
+/* Montes compactos (reserva, itens): ícone pequeno ao lado da contagem, um por linha. */
 .deck {
-  padding: 10px 6px 8px;
+  padding: 5px 8px 5px 10px;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  border-radius: 10px;
+  background: var(--paper);
+  text-align: left;
+}
+
+.deck__text {
   display: flex;
   flex-direction: column;
-  align-items: center;
-  gap: 3px;
-  border-radius: var(--radius);
-  background: var(--paper);
+  min-width: 0;
+  line-height: 1.15;
 }
 
 .deck.is-active {
@@ -306,25 +313,27 @@ body.fullscreen #app {
 }
 
 .deck strong {
-  font-size: 15px;
+  font-size: 14px;
 }
 
 .deck small {
-  font-size: 11px;
+  font-size: 10.5px;
   color: var(--text-muted);
+  white-space: nowrap;
 }
 
 .deck__stack {
   position: relative;
-  width: 30px;
-  height: 40px;
+  flex: none;
+  width: 16px;
+  height: 22px;
   display: block;
 }
 
 .deck__stack i {
   position: absolute;
   inset: 0;
-  border-radius: 5px;
+  border-radius: 3px;
   border: 1px solid rgba(187, 153, 255, 0.6);
   background: #3a3360;
 }

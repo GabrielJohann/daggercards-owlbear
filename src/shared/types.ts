@@ -38,7 +38,7 @@ export type Resource = "hope" | "stress";
 export type CardControl =
   | { kind: "checkbox"; label: string }
   | { kind: "spend"; resource: Resource; amount: number | "var" }
-  /** Pergaminho de uso único: botão "Usar" que devolve a carta para a reserva. */
+  /** Uso único: botão "Usar" (pergaminho volta para a reserva; item sai dos itens). */
   | { kind: "consume" };
 
 export interface CardDef {
@@ -48,7 +48,7 @@ export interface CardDef {
   level: number;
   type: CardType;
   /** Custo de troca: Fadiga marcada para puxar a carta da reserva para a mão. */
-  recallCost: number;
+  swapCost: number;
   /**
    * Texto da carta. Formatação simples:
    * - linhas separadas por "\n" viram parágrafos
@@ -67,7 +67,7 @@ export interface CardDef {
   kind?: "scroll" | "item";
   /** Criada pelo mestre (definição guardada na metadata da sala). */
   custom?: boolean;
-  /** Pergaminho de uso único: ao ser usado, volta para a reserva. */
+  /** Uso único: o pergaminho volta para a reserva; o item sai dos itens do jogador. */
   singleUse?: boolean;
 }
 
@@ -87,11 +87,11 @@ export interface CustomCardData {
   domain?: DomainId;
   cardType?: CardType;
   level?: number;
-  /** Custo de recordar (Estresse para puxar da reserva). */
+  /** Custo de troca (Estresse marcado para puxar a carta da reserva fora de um descanso). */
   cost?: number;
   /** Controles escolhidos pelo mestre (caixa Usada e/ou gastos). */
   controls?: CardControl[];
-  /** Pergaminho de uso único. */
+  /** Pergaminho ou item de uso único. */
   singleUse?: boolean;
   /**
    * Carta de domínio no catálogo da escolha de cartas: "all" (todos com o domínio) ou o id de

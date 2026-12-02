@@ -38,7 +38,7 @@ function isCustomData(value: unknown): value is CustomCardData {
 /** Converte a carta salva no formato usado pelo resto da extensão. */
 export function toCardDef(data: CustomCardData): CardDef {
   const isItem = data.kind === "item";
-  const singleUse = data.kind === "scroll" && Boolean(data.singleUse);
+  const singleUse = data.kind !== "domain" && Boolean(data.singleUse);
   const controls = isItem ? [] : [...(data.controls ?? [])];
   if (singleUse) controls.push({ kind: "consume" });
   return {
@@ -48,7 +48,7 @@ export function toCardDef(data: CustomCardData): CardDef {
     domain: data.domain ?? "arcano",
     level: isItem ? 0 : (data.level ?? 1),
     type: data.cardType ?? "Feitiço",
-    recallCost: isItem ? 0 : (data.cost ?? 0),
+    swapCost: isItem ? 0 : (data.cost ?? 0),
     text: data.text,
     controls,
     kind: data.kind === "domain" ? undefined : data.kind,

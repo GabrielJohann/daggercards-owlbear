@@ -78,7 +78,7 @@ function renderControl(card: CardDef, control: CardControl, opts: CardRenderOpti
   if (control.kind === "consume") {
     return `
       <button class="dc-chip dc-chip--consume" data-action="consume" data-card-id="${id}"
-              title="${escapeHtml(t("card.consumeTitle"))}" ${disabled}>✓ ${escapeHtml(t("card.consume"))}</button>`;
+              title="${escapeHtml(t(card.kind === "item" ? "card.consumeItemTitle" : "card.consumeTitle"))}" ${disabled}>✓ ${escapeHtml(t("card.consume"))}</button>`;
   }
 
   const { resource } = control;
@@ -131,6 +131,7 @@ export function cardTypeLine(card: CardDef): string {
     if (card.singleUse) parts.push(t("kind.singleUse"));
   } else if (card.kind === "item") {
     parts.push(t("kind.item"));
+    if (card.singleUse) parts.push(t("kind.singleUse"));
   } else {
     parts.push(cardTypeLabel(card.type));
     if (card.noLimit) parts.push(t("card.noLimit"));
@@ -159,8 +160,8 @@ export function renderCard(card: CardDef, opts: CardRenderOptions = {}): string 
           ${
             isItem
               ? ""
-              : `<span class="dc-card__cost" title="${t("card.costTitle", { n: card.recallCost })}">
-                   ${RESOURCE_ICON.stress} ${card.recallCost}
+              : `<span class="dc-card__cost" title="${t("card.costTitle", { n: card.swapCost })}">
+                   ${RESOURCE_ICON.stress} ${card.swapCost}
                  </span>`
           }
         </header>

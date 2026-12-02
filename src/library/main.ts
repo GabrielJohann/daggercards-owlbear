@@ -138,7 +138,7 @@ function draftFromData(data: CustomCardData): Draft {
 
 function draftToData(draft: Draft, id: string, createdAt: number): CustomCardData {
   const base = { id, kind: draft.kind, name: draft.name.trim(), text: draft.text.trim(), createdAt };
-  if (draft.kind === "item") return base;
+  if (draft.kind === "item") return draft.singleUse ? { ...base, singleUse: true } : base;
 
   const controls: CardControl[] = [];
   if (draft.usedBox) controls.push(USED);
@@ -162,6 +162,16 @@ function draftToData(draft: Draft, id: string, createdAt: number): CustomCardDat
 /** Jogadores que podem receber cartas: na mesa e que já escolheram cartas. */
 function targets(): PlayerCardState[] {
   return LIVE ? view.states.filter((s) => view.online.has(s.playerId)) : view.states;
+}
+
+/**
+ * Jogadores do catálogo: só os que estão na mesa agora. Se a carta em edição já estava no
+ * catálogo de alguém que saiu, essa pessoa continua na lista para não perder a escolha.
+ */
+function catalogPlayers(current: string): PlayerCardState[] {
+  const list = targets();
+  const kept = view.states.find((s) => s.playerId === current && !list.includes(s));
+  return kept ? [...list, kept] : list;
 }
 
 function playerName(playerId: string): string {
@@ -266,11 +276,11 @@ function renderForm(): string {
         </fieldset>`;
 
   const singleUse =
-    d.kind === "scroll"
+    d.kind !== "domain"
       ? `
         <label class="check check--block">
           <input type="checkbox" data-field="singleUse" ${d.singleUse ? "checked" : ""} />
-          <span><strong>${t("lib.singleUse")}</strong><small class="muted">${t("lib.singleUseHint")}</small></span>
+          <span><strong>${t("lib.singleUse")}</strong><small class="muted">${t(d.kind === "item" ? "lib.singleUseItemHint" : "lib.singleUseHint")}</small></span>
         </label>`
       : "";
 
@@ -282,7 +292,7 @@ function renderForm(): string {
           <select data-field="catalog">
             ${opt("", t("lib.catalogNone"), d.catalog === "")}
             ${opt("all", t("lib.catalogAll"), d.catalog === "all")}
-            ${view.states.map((s) => opt(s.playerId, t("lib.catalogPlayer", { name: s.playerName }), d.catalog === s.playerId)).join("")}
+            ${catalogPlayers(d.catalog).map((s) => opt(s.playerId, t("lib.catalogPlayer", { name: s.playerName }), d.catalog === s.playerId)).join("")}
           </select>
           <small class="muted">${t("lib.catalogHint")}</small>
         </label>`

@@ -101,8 +101,7 @@ function renderDeck(count: number, action: string, label: string, active = false
   return `
     <button class="deck ${active ? "is-active" : ""}" data-action="${action}" ${attrs} title="${escapeHtml(label)}">
       <span class="deck__stack"><i></i><i></i><i></i></span>
-      <strong>${count}</strong>
-      <small>${escapeHtml(label)}</small>
+      <span class="deck__text"><strong>${count}</strong><small>${escapeHtml(label)}</small></span>
     </button>`;
 }
 
@@ -157,7 +156,7 @@ function renderPlayer(): string {
   const items = cardsOf(state.items ?? []);
   const showItems = view.showItems && items.length > 0;
   const cardsHtml = showItems
-    ? items.map((c) => renderCard(c)).join("")
+    ? items.map((c) => renderCard(c, { showControls: true })).join("")
     : hand.length
       ? hand
           .map((c) =>
@@ -632,11 +631,23 @@ function notify(message: string, variant: "WARNING" | "INFO" = "WARNING") {
   else console.warn("[preview]", message);
 }
 
-/** Pergaminho de uso único usado pelo botão "Usar": sai da mão e volta para a reserva. */
+/**
+ * Botão "Usar" de uso único. Pergaminho: sai da mão e volta para a reserva.
+ * Item: sai dos itens do jogador (a carta continua na biblioteca do mestre).
+ */
 async function consume(cardId: string) {
   const state = myState();
   const card = getCard(cardId);
-  if (!state || !card?.singleUse || !state.hand.includes(cardId)) return;
+  if (!state || !card?.singleUse) return;
+  if (card.kind === "item") {
+    if (!state.items?.includes(cardId)) return;
+    const items = state.items.filter((id) => id !== cardId);
+    if (!items.length) view.showItems = false;
+    await persist({ ...state, items });
+    notify(t("notice.itemUsed", { card: cardName(card) }), "INFO");
+    return;
+  }
+  if (!state.hand.includes(cardId)) return;
   const { [cardId]: _, ...used } = state.used;
   await persist({
     ...state,
