@@ -216,3 +216,9 @@
   cursor: default;
   opacity: 0.55;
 }
+
+/* Pergaminho de uso único: botão "Usar" */
+.dc-chip--consume {
+  color: var(--accent);
+  border-color: rgba(187, 153, 255, 0.45);
+}

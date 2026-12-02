@@ -394,3 +394,14 @@ body.fullscreen #app {
   color: var(--text-muted);
   white-space: nowrap;
 }
+
+/* Mestre: botão para criar cartas (abre a biblioteca do mestre) */
+.gm-create {
+  flex: none;
+  font-size: 12px;
+  padding: 4px 10px;
+  border-color: var(--accent);
+  color: var(--accent);
+  background: var(--accent-soft);
+  white-space: nowrap;
+}

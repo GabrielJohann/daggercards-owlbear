@@ -12,7 +12,7 @@ import { FX_COLOR_PRESETS, FX_SIZE_CELLS, FX_SIZES, fxOf, sizeLabel } from "../s
 import { previewStates } from "../shared/preview";
 import { RESOURCE_MAX_LIMIT, RESOURCE_MIN_LIMIT, resourcesOf } from "../shared/resources";
 import { renderMaxStepper } from "../shared/resourceUi";
-import { loadPlayerState, savePlayerState } from "../shared/storage";
+import { loadPlayerState, savePlayerStateSince } from "../shared/storage";
 import type { DomainId, FxSettings, PlayerCardState, Resources } from "../shared/types";
 import { drawEffectAt, type Effect } from "../fx/effects";
 import { createCardEffect, variantIdFor, variantOptions } from "../fx/factory";
@@ -258,7 +258,8 @@ async function save() {
   render();
   const next: PlayerCardState = { ...view.state, fx: view.fx, resources: view.resources };
   if (LIVE) {
-    await savePlayerState(next);
+    // Mantém cartas que o mestre tenha enviado enquanto as opções estavam abertas.
+    await savePlayerStateSince(next, view.state);
     await close();
   } else {
     console.info("[preview] opções salvas", { fx: view.fx, resources: view.resources });

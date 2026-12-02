@@ -3,12 +3,12 @@ import "../styles/base.css";
 import "../styles/card.css";
 import "../styles/modal.css";
 import "./swap.css";
-import { countTowardLimit, getCard } from "../data/cards";
+import { countTowardLimit, countsTowardLimit, getCard } from "../data/cards";
 import { renderCard } from "../shared/cardView";
 import { renderKeepingScroll } from "../shared/dom";
 import { MAX_HAND, SWAP_MODAL_ID } from "../shared/constants";
 import { previewStates } from "../shared/preview";
-import { loadPlayerState, savePlayerState } from "../shared/storage";
+import { loadPlayerState, onStatesChange, savePlayerStateSince } from "../shared/storage";
 import type { CardDef, PlayerCardState } from "../shared/types";
 import { onLangChange, t } from "../i18n";
 import { cardName } from "../i18n/content";
@@ -64,7 +64,8 @@ function render() {
       .join("");
 
   const canSwap = Boolean(view.vaultPick && view.handPick);
-  const canMoveToHand = Boolean(view.vaultPick && !handFull);
+  // Pergaminhos não contam no limite: sempre podem voltar para a mão.
+  const canMoveToHand = Boolean(view.vaultPick && (!handFull || !countsTowardLimit(view.vaultPick)));
   const canMoveToVault = Boolean(view.handPick && !view.vaultPick);
 
   renderKeepingScroll(app, `
@@ -106,12 +107,14 @@ function render() {
 }
 
 async function commit(next: PlayerCardState, message: string) {
+  const base = view.state;
   view.state = next;
   view.vaultPick = undefined;
   view.handPick = undefined;
   view.message = message;
   render();
-  if (LIVE) await savePlayerState(next);
+  // Mantém cartas que o mestre tenha enviado enquanto esta tela estava aberta.
+  if (LIVE) await savePlayerStateSince(next, base);
 }
 
 function swap() {
@@ -129,7 +132,7 @@ function swap() {
 function moveToHand() {
   const state = view.state;
   const id = view.vaultPick;
-  if (!state || !id || countTowardLimit(state.hand) >= MAX_HAND) return;
+  if (!state || !id || (countsTowardLimit(id) && countTowardLimit(state.hand) >= MAX_HAND)) return;
   commit(
     { ...state, hand: [...state.hand, id], vault: state.vault.filter((x) => x !== id) },
     t("swap.movedToHand", { card: nameOf(id) }),
@@ -179,8 +182,19 @@ app.addEventListener("click", (event) => {
 
 if (LIVE) {
   OBR.onReady(async () => {
-    view.state = await loadPlayerState(await OBR.player.getId());
+    const playerId = await OBR.player.getId();
+    view.state = await loadPlayerState(playerId);
     render();
+    // Acompanha mudanças feitas fora desta tela (ex.: o mestre enviou uma carta).
+    onStatesChange((states) => {
+      const next = states.find((s) => s.playerId === playerId);
+      if (!next) return;
+      view.state = next;
+      const owned = new Set([...next.hand, ...next.vault]);
+      if (view.vaultPick && !next.vault.includes(view.vaultPick)) view.vaultPick = undefined;
+      if (view.handPick && !owned.has(view.handPick)) view.handPick = undefined;
+      render();
+    });
   });
 } else {
   view.state = previewStates()[0];

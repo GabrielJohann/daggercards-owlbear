@@ -1,0 +1,301 @@
+/* Criação de cartas (mestre): formulário + prévia à esquerda, biblioteca à direita. */
+.lib-body {
+  display: grid;
+  grid-template-columns: minmax(0, 590px) minmax(0, 1fr);
+  gap: 20px;
+  overflow: hidden;
+  padding-bottom: 12px;
+}
+
+.editor,
+.library {
+  min-height: 0;
+  overflow-y: auto;
+  padding-right: 6px;
+}
+
+.editor {
+  display: flex;
+  gap: 16px;
+  align-items: flex-start;
+}
+
+.editor__form {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.editor__preview {
+  position: sticky;
+  top: 0;
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 12px;
+}
+
+.kind-tabs {
+  display: flex;
+  gap: 4px;
+  padding: 3px;
+  border-radius: 10px;
+  background: var(--elevated);
+}
+
+.kind-tab {
+  flex: 1;
+  font-size: 12.5px;
+  padding: 6px 8px;
+  border-color: transparent;
+  background: transparent;
+}
+
+.kind-tab.is-active {
+  background: var(--accent-soft);
+  border-color: var(--accent);
+}
+
+.editing {
+  margin: 0;
+  font-size: 12px;
+  color: var(--accent);
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+  font-size: 12px;
+}
+
+.field > span,
+.field legend {
+  color: var(--text-muted);
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+.field small,
+.check small {
+  font-size: 11px;
+  line-height: 1.35;
+}
+
+.field-row {
+  display: flex;
+  gap: 10px;
+}
+
+.field-row .field {
+  flex: 1;
+}
+
+.field input[type="text"],
+.field textarea {
+  font: inherit;
+  font-size: 13px;
+  color: var(--text);
+  background: var(--elevated);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 7px 10px;
+  user-select: text;
+}
+
+.field textarea {
+  resize: vertical;
+  min-height: 110px;
+  line-height: 1.4;
+}
+
+.field input[type="text"]:focus,
+.field textarea:focus,
+.field select:focus {
+  outline: none;
+  border-color: var(--accent);
+}
+
+.controls {
+  margin: 0;
+  padding: 8px 10px 10px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  gap: 6px;
+}
+
+.check {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12.5px;
+  cursor: pointer;
+}
+
+.check input {
+  accent-color: var(--accent);
+  margin: 0;
+}
+
+.check select {
+  margin-left: auto;
+  padding: 2px 6px;
+  font-size: 12px;
+}
+
+.check--hope {
+  color: var(--hope);
+}
+
+.check--stress {
+  color: var(--stress);
+}
+
+.check--block {
+  align-items: flex-start;
+  padding: 8px 10px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+}
+
+.check--block span {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.editor__actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+/* Biblioteca */
+.library h2 {
+  margin: 0 0 8px;
+  font-size: 14px;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--text-muted);
+}
+
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-bottom: 10px;
+}
+
+.filter {
+  font-size: 12px;
+  padding: 3px 10px;
+}
+
+.filter.is-active {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+
+.lib-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.lib-row {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 9px 10px 9px 14px;
+  border-radius: 10px;
+  background: var(--elevated);
+  border: 1px solid var(--border);
+  border-left: 5px solid var(--domain);
+}
+
+.lib-row.is-editing {
+  border-color: var(--accent);
+  border-left-color: var(--domain);
+}
+
+.lib-row__info {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 10px;
+  font-size: 12px;
+}
+
+.lib-row__info strong {
+  font-size: 13.5px;
+}
+
+.lib-row__badge {
+  padding: 1px 8px;
+  border-radius: 10px;
+  font-size: 11px;
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+.lib-row__held {
+  flex-basis: 100%;
+  font-size: 11.5px;
+}
+
+.lib-row__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.lib-row__actions select {
+  flex: 1;
+  min-width: 150px;
+  font-size: 12px;
+  padding: 4px 8px;
+}
+
+.lib-row__actions button {
+  font-size: 12px;
+  padding: 4px 10px;
+}
+
+button.danger {
+  background: #7d2730;
+  border-color: #e57373;
+}
+
+.empty {
+  padding: 18px;
+  border: 1px dashed var(--border);
+  border-radius: var(--radius);
+  text-align: center;
+}
+
+/* Rodapé: mensagem + espaço usado na sala */
+.lib-msg {
+  color: #8fd19e;
+}
+
+.lib-msg.is-error {
+  color: var(--stress);
+}
+
+.space {
+  flex: none;
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+.space.is-full {
+  color: var(--stress);
+}

@@ -75,6 +75,12 @@ function renderControl(card: CardDef, control: CardControl, opts: CardRenderOpti
       </label>`;
   }
 
+  if (control.kind === "consume") {
+    return `
+      <button class="dc-chip dc-chip--consume" data-action="consume" data-card-id="${id}"
+              title="${escapeHtml(t("card.consumeTitle"))}" ${disabled}>✓ ${escapeHtml(t("card.consume"))}</button>`;
+  }
+
   const { resource } = control;
   const icon = RESOURCE_ICON[resource];
   const label = resourceLabel(resource);
@@ -100,34 +106,73 @@ function renderControl(card: CardDef, control: CardControl, opts: CardRenderOpti
     </button>`;
 }
 
+/** Cores da faixa do topo: a do domínio, ou as próprias de pergaminho/item. */
+const KIND_COLORS = {
+  scroll: { color: "#8a6a3a", onColor: "#ffffff" },
+  item: { color: "#3d6e72", onColor: "#ffffff" },
+};
+
+export function cardColors(card: CardDef): { color: string; onColor: string } {
+  return card.kind ? KIND_COLORS[card.kind] : DOMAINS[card.domain];
+}
+
+/** Texto da faixa do topo: o domínio, "Pergaminho" ou "Item". */
+export function cardHeadLabel(card: CardDef): string {
+  if (card.kind === "scroll") return t("kind.scroll");
+  if (card.kind === "item") return t("kind.item");
+  return domainName(card.domain);
+}
+
+/** Linha abaixo do nome: tipo da carta e marcações (fora do limite, uso único, do mestre). */
+export function cardTypeLine(card: CardDef): string {
+  const parts: string[] = [];
+  if (card.kind === "scroll") {
+    parts.push(t("kind.scroll"));
+    if (card.singleUse) parts.push(t("kind.singleUse"));
+  } else if (card.kind === "item") {
+    parts.push(t("kind.item"));
+  } else {
+    parts.push(cardTypeLabel(card.type));
+    if (card.noLimit) parts.push(t("card.noLimit"));
+    if (card.custom) parts.push(t("card.custom"));
+  }
+  return parts.join(" · ");
+}
+
 export function renderCard(card: CardDef, opts: CardRenderOptions = {}): string {
-  const domain = DOMAINS[card.domain];
+  const colors = cardColors(card);
+  const isItem = card.kind === "item";
   const classes = [
     "dc-card",
+    card.kind ? `dc-card--${card.kind}` : "",
     opts.used ? "is-used" : "",
     opts.selected ? "is-selected" : "",
     opts.className ?? "",
   ].join(" ");
 
   return `
-    <div class="${classes}" style="--domain:${domain.color};--on-domain:${domain.onColor}" data-card-id="${escapeHtml(card.id)}">
+    <div class="${classes}" style="--domain:${colors.color};--on-domain:${colors.onColor}" data-card-id="${escapeHtml(card.id)}">
       <article class="dc-card__frame">
         <header class="dc-card__head">
-          <span class="dc-card__level" title="${t("card.levelTitle", { n: card.level })}">${card.level}</span>
-          <span class="dc-card__domain">${escapeHtml(domainName(card.domain))}</span>
-          <span class="dc-card__cost" title="${t("card.costTitle", { n: card.recallCost })}">
-            ${RESOURCE_ICON.stress} ${card.recallCost}
-          </span>
+          ${isItem ? "" : `<span class="dc-card__level" title="${t("card.levelTitle", { n: card.level })}">${card.level}</span>`}
+          <span class="dc-card__domain">${escapeHtml(cardHeadLabel(card))}</span>
+          ${
+            isItem
+              ? ""
+              : `<span class="dc-card__cost" title="${t("card.costTitle", { n: card.recallCost })}">
+                   ${RESOURCE_ICON.stress} ${card.recallCost}
+                 </span>`
+          }
         </header>
         <div class="dc-card__title">
           <h3>${escapeHtml(cardName(card))}</h3>
-          <span class="dc-card__type">${escapeHtml(cardTypeLabel(card.type))}${card.noLimit ? ` · ${t("card.noLimit")}` : ""}</span>
+          <span class="dc-card__type">${escapeHtml(cardTypeLine(card))}</span>
         </div>
         <div class="dc-card__text" data-keep-scroll="text-${escapeHtml(card.id)}">${formatCardText(cardText(card))}</div>
         ${opts.used ? `<div class="dc-card__used">${t("card.used")}</div>` : ""}
       </article>
       ${
-        opts.showControls
+        opts.showControls && card.controls.length
           ? `<div class="dc-card__controls">${card.controls.map((ctl) => renderControl(card, ctl, opts)).join("")}</div>`
           : ""
       }

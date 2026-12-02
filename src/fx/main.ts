@@ -3,14 +3,14 @@ import "../styles/base.css";
 import "./fx.css";
 import { CARDS, getCard } from "../data/cards";
 import { DOMAIN_ORDER, DOMAINS } from "../data/domains";
-import { escapeHtml, RESOURCE_ICON } from "../shared/cardView";
+import { cardColors, cardHeadLabel, cardTypeLine, escapeHtml, RESOURCE_ICON } from "../shared/cardView";
 import { FX_IN_CHANNEL, FX_MODAL_ID, FX_OUT_CHANNEL } from "../shared/constants";
 
 /** Id desta abertura da camada (vem na URL); usado para fechar a si mesma e se identificar. */
 const INSTANCE = new URLSearchParams(location.search).get("instance") ?? FX_MODAL_ID;
 import { DEFAULT_FX, FX_SIZE_CELLS, FX_SIZES, sizeLabel } from "../shared/fxSettings";
 import { t } from "../i18n";
-import { cardName, cardTypeLabel, domainName } from "../i18n/content";
+import { cardName, domainName } from "../i18n/content";
 import type {
   CardDef,
   DomainId,
@@ -120,12 +120,12 @@ function ensureLoop() {
 // ---------------------------------------------------------------------------
 
 function miniCard(card: CardDef, footer: string) {
-  const domain = DOMAINS[card.domain];
+  const domain = cardColors(card);
   return `
     <div class="mini" style="--domain:${domain.color};--on-domain:${domain.onColor}">
       <div class="mini__head">
         <span class="mini__lvl">${card.level}</span>
-        <span class="mini__domain">${escapeHtml(domainName(card.domain))}</span>
+        <span class="mini__domain">${escapeHtml(cardHeadLabel(card))}</span>
         <span class="mini__cost">${RESOURCE_ICON.stress} ${card.recallCost}</span>
       </div>
       <div class="mini__body">
@@ -138,7 +138,7 @@ function miniCard(card: CardDef, footer: string) {
 function addToast(card: CardDef, playerName: string) {
   const el = document.createElement("div");
   el.className = "toast";
-  el.innerHTML = miniCard(card, t("card.playedBy", { type: escapeHtml(cardTypeLabel(card.type)), player: escapeHtml(playerName) }));
+  el.innerHTML = miniCard(card, t("card.playedBy", { type: escapeHtml(cardTypeLine(card)), player: escapeHtml(playerName) }));
   toasts.prepend(el);
   while (toasts.children.length > MAX_TOASTS) toasts.lastElementChild!.remove();
   window.setTimeout(() => {
@@ -157,7 +157,8 @@ function addToast(card: CardDef, playerName: string) {
 const playedIds = new Set<string>();
 
 async function play(event: PlayEvent) {
-  const card = getCard(event.cardId);
+  // Cartas criadas pelo mestre chegam junto com a jogada (esta camada não lê a sala).
+  const card = event.card ?? getCard(event.cardId);
   if (!card || playedIds.has(event.id)) return; // evita repetir se o background reenviar
   playedIds.add(event.id);
   cancelIdle();

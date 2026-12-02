@@ -2,7 +2,9 @@ import OBR, { type Item, type Layer, type ToolEvent, type Vector2 } from "@owlbe
 import { DRAG_CHANNEL, PLAY_CHANNEL } from "../shared/constants";
 import { fxOf } from "../shared/fxSettings";
 import { t } from "../i18n";
-import { loadPlayerState } from "../shared/storage";
+import { loadPlayerState, savePlayerState } from "../shared/storage";
+import { getCard } from "../data/cards";
+import { cardName } from "../i18n/content";
 import type { DragMessage, PlayEvent } from "../shared/types";
 
 /**
@@ -76,9 +78,33 @@ async function playAt(position: Vector2, target?: Item) {
 
   const [playerId, playerName] = await Promise.all([OBR.player.getId(), OBR.player.getName()]);
   // Preferências de efeito do jogador (tamanho, cor, ligado/desligado) vão junto: todos veem igual.
-  const fx = fxOf(await loadPlayerState(playerId));
-  const event: PlayEvent = { id: crypto.randomUUID(), cardId, playerId, playerName, position, fx, at: Date.now() };
+  const state = await loadPlayerState(playerId);
+  const fx = fxOf(state);
+  const card = getCard(cardId);
+  const event: PlayEvent = {
+    id: crypto.randomUUID(),
+    cardId,
+    playerId,
+    playerName,
+    position,
+    fx,
+    // Cartas do mestre vão junto: a camada de efeitos não lê a sala.
+    card: card?.custom ? card : undefined,
+    at: Date.now(),
+  };
   await OBR.broadcast.sendMessage(PLAY_CHANNEL, event, { destination: "ALL" });
+
+  // Pergaminho de uso único jogado no mapa: sai da mão e volta para a reserva.
+  if (card?.singleUse && state?.hand.includes(cardId)) {
+    const { [cardId]: _, ...used } = state.used;
+    await savePlayerState({
+      ...state,
+      hand: state.hand.filter((id) => id !== cardId),
+      vault: [...state.vault.filter((id) => id !== cardId), cardId],
+      used,
+    });
+    OBR.notification.show(t("notice.scrollUsed", { card: cardName(card) }), "INFO");
+  }
 }
 
 /** Mensagens da mão: início do arrasto e "soltei fora da mão" (com a posição na tela). */

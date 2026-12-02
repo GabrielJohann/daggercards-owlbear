@@ -7,6 +7,7 @@ import { defineConfig } from "vite";
 // - setup.html: modal de escolha de classe, nível e cartas
 // - swap.html: modal do baralho reserva (troca de cartas)
 // - fx.html: camada transparente com os efeitos das cartas jogadas
+// - library.html: modal do mestre para criar cartas, pergaminhos e itens (biblioteca do mestre)
 export default defineConfig({
   server: {
     // O Owlbear Rodeo carrega a extensão a partir do próprio domínio
@@ -21,6 +22,7 @@ export default defineConfig({
         swap: resolve(import.meta.dirname, "swap.html"),
         fx: resolve(import.meta.dirname, "fx.html"),
         settings: resolve(import.meta.dirname, "settings.html"),
+        library: resolve(import.meta.dirname, "library.html"),
       },
     },
   },

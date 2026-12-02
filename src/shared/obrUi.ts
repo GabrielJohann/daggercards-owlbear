@@ -3,6 +3,7 @@ import {
   FX_MODAL_ID,
   HAND_BOTTOM_OFFSET,
   HAND_POPOVER_ID,
+  LIBRARY_MODAL_ID,
   SETTINGS_MODAL_ID,
   SETUP_MODAL_ID,
   SWAP_MODAL_ID,
@@ -52,6 +53,11 @@ export function openSetupModal() {
 
 export function openSwapModal() {
   return OBR.modal.open({ id: SWAP_MODAL_ID, url: "/swap.html", width: 1060, height: 720 });
+}
+
+/** Criação de cartas (só o mestre). */
+export function openLibraryModal() {
+  return OBR.modal.open({ id: LIBRARY_MODAL_ID, url: "/library.html", width: 1200, height: 800 });
 }
 
 export function openSettingsModal() {

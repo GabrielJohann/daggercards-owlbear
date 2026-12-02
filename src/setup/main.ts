@@ -4,7 +4,8 @@ import "../styles/card.css";
 import "../styles/modal.css";
 import "../styles/trackers.css";
 import "./setup.css";
-import { countTowardLimit, getCard, getCardsFor } from "../data/cards";
+import { countTowardLimit, countsTowardLimit, getCard, getCardsFor } from "../data/cards";
+import { getCustomData, inCatalogFor, isCustomId } from "../data/cards/custom";
 import { CLASSES, CUSTOM_CLASS_ID, domainsOf, getClass, MAX_CUSTOM_DOMAINS } from "../data/classes";
 import { DOMAIN_ORDER, DOMAINS } from "../data/domains";
 import { escapeHtml, renderCard } from "../shared/cardView";
@@ -13,7 +14,7 @@ import { MAX_HAND, MAX_LEVEL, MIN_LEVEL, SETUP_MODAL_ID } from "../shared/consta
 import { PREVIEW_PLAYER_ID, previewStates } from "../shared/preview";
 import { RESOURCE_MAX_LIMIT, RESOURCE_MIN_LIMIT, resourcesOf } from "../shared/resources";
 import { renderMaxStepper } from "../shared/resourceUi";
-import { loadPlayerState, normalizeState, savePlayerState } from "../shared/storage";
+import { loadPlayerState, normalizeState, savePlayerStateSince } from "../shared/storage";
 import type { DomainId, PlayerCardState, Resources } from "../shared/types";
 import { onLangChange, renderLangToggle, t, toggleLang } from "../i18n";
 import { className, domainName } from "../i18n/content";
@@ -45,10 +46,19 @@ function currentDomains(): DomainId[] {
   return domainsOf({ classId: view.classId ?? "", customDomains: view.customDomains });
 }
 
+/**
+ * Carta enviada direto pelo mestre (pergaminho ou carta de domínio fora do catálogo deste jogador).
+ * Não aparece nas listas de domínio desta tela e fica sempre com o jogador.
+ */
+function isGift(id: string) {
+  return isCustomId(id) && !inCatalogFor(getCustomData(id), view.playerId);
+}
+
 /** Remove da seleção cartas que não pertencem mais aos domínios/nível escolhidos. */
 function pruneSelection() {
   const domains = currentDomains();
   view.selected = view.selected.filter((id) => {
+    if (isGift(id)) return true;
     const card = getCard(id);
     return card && domains.includes(card.domain) && card.level <= view.level;
   });
@@ -69,7 +79,7 @@ function buildState(): PlayerCardState {
   const vault: string[] = [];
   // Cartas `noLimit` (ex.: Notoriedade) sempre vão para a mão e não ocupam vaga.
   const place = (id: string) => {
-    if (getCard(id)?.noLimit || countTowardLimit(hand) < MAX_HAND) hand.push(id);
+    if (!countsTowardLimit(id) || countTowardLimit(hand) < MAX_HAND) hand.push(id);
     else vault.push(id);
   };
   fresh.forEach(place);
@@ -136,7 +146,7 @@ function render() {
     ? domains
         .map((domainId) => {
           const domain = DOMAINS[domainId];
-          const cards = getCardsFor(domainId, view.level);
+          const cards = getCardsFor(domainId, view.level, view.playerId);
           return `
             <section class="domain">
               <h3 class="domain__title" style="--domain:${domain.color}">
@@ -240,7 +250,8 @@ async function confirm() {
   render();
   const state = buildState();
   if (LIVE) {
-    await savePlayerState(state);
+    // Mantém cartas que o mestre tenha enviado enquanto esta tela estava aberta.
+    await savePlayerStateSince(state, view.existing);
     await close();
   } else {
     console.info("[preview] save", state);
@@ -327,7 +338,8 @@ if (LIVE) {
   });
 } else {
   const params = new URLSearchParams(location.search);
-  initFrom(PREVIEW_PLAYER_ID, "Bruno", params.has("new") ? undefined : previewStates()[0]);
+  const states = previewStates();
+  initFrom(PREVIEW_PLAYER_ID, "Bruno", params.has("new") ? undefined : states[0]);
 }
 
 // Trocar o idioma (aqui ou em outra janela da extensão) redesenha esta tela.

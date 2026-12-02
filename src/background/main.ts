@@ -1,5 +1,6 @@
 import OBR from "@owlbear-rodeo/sdk";
 import {
+  ACTION_LIBRARY_ID,
   ACTION_SETUP_ID,
   FX_IN_CHANNEL,
   FX_OUT_CHANNEL,
@@ -8,7 +9,14 @@ import {
   SPEND_CHANNEL,
   TOOL_ID,
 } from "../shared/constants";
-import { closeHandPopover, newFxInstanceId, openFxOverlay, openHandPopover, openSetupModal } from "../shared/obrUi";
+import {
+  closeHandPopover,
+  newFxInstanceId,
+  openFxOverlay,
+  openHandPopover,
+  openLibraryModal,
+  openSetupModal,
+} from "../shared/obrUi";
 import { spendLabel } from "../shared/cardView";
 import type { FxInMessage, FxOutMessage, PlayEvent, SpendMessage } from "../shared/types";
 import { boardHandlers, listenHandDrag } from "./drop";
@@ -87,6 +95,21 @@ async function registerModeAndAction() {
     ],
     onClick: () => {
       openSetupModal();
+    },
+  });
+
+  // Ação do mestre: criar cartas de domínio, pergaminhos e itens (biblioteca do mestre).
+  await OBR.tool.createAction({
+    id: ACTION_LIBRARY_ID,
+    icons: [
+      {
+        icon: "/library.svg",
+        label: t("tool.library"),
+        filter: { activeTools: [TOOL_ID], roles: ["GM"] },
+      },
+    ],
+    onClick: () => {
+      openLibraryModal();
     },
   });
 }

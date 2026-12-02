@@ -37,7 +37,9 @@ export type Resource = "hope" | "stress";
  */
 export type CardControl =
   | { kind: "checkbox"; label: string }
-  | { kind: "spend"; resource: Resource; amount: number | "var" };
+  | { kind: "spend"; resource: Resource; amount: number | "var" }
+  /** Pergaminho de uso único: botão "Usar" que devolve a carta para a reserva. */
+  | { kind: "consume" };
 
 export interface CardDef {
   id: string;
@@ -57,6 +59,46 @@ export interface CardDef {
   controls: CardControl[];
   /** Não conta no limite de cartas da mão e não pode ir para a reserva (ex.: Notoriedade). */
   noLimit?: boolean;
+  /**
+   * Cartas criadas pelo mestre que não são de domínio:
+   * - "scroll" (pergaminho): sem domínio e fora do limite da mão; `domain` só escolhe o efeito visual;
+   * - "item": só nome e texto; fica na área "Itens" (fora da mão e da reserva).
+   */
+  kind?: "scroll" | "item";
+  /** Criada pelo mestre (definição guardada na metadata da sala). */
+  custom?: boolean;
+  /** Pergaminho de uso único: ao ser usado, volta para a reserva. */
+  singleUse?: boolean;
+}
+
+export type CustomKind = "domain" | "scroll" | "item";
+
+/**
+ * Carta criada pelo mestre, como fica guardada na sala (biblioteca do mestre).
+ * Vira um CardDef em src/data/cards/custom.ts.
+ */
+export interface CustomCardData {
+  /** Sempre começa com CUSTOM_ID_PREFIX. */
+  id: string;
+  kind: CustomKind;
+  name: string;
+  text: string;
+  /** Carta de domínio: o domínio. Pergaminho: domínio cujo efeito visual aparece ao jogar no mapa. */
+  domain?: DomainId;
+  cardType?: CardType;
+  level?: number;
+  /** Custo de recordar (Estresse para puxar da reserva). */
+  cost?: number;
+  /** Controles escolhidos pelo mestre (caixa Usada e/ou gastos). */
+  controls?: CardControl[];
+  /** Pergaminho de uso único. */
+  singleUse?: boolean;
+  /**
+   * Carta de domínio no catálogo da escolha de cartas: "all" (todos com o domínio) ou o id de
+   * um jogador. Ausente = fora do catálogo (o mestre envia direto).
+   */
+  catalog?: string;
+  createdAt: number;
 }
 
 /** Estado salvo por jogador na metadata da sala. Guarda apenas ids para economizar espaço. */
@@ -71,6 +113,8 @@ export interface PlayerCardState {
   vault: string[];
   /** Cartas marcadas como usadas. */
   used: Record<string, boolean>;
+  /** Itens recebidos do mestre (área "Itens", fora da mão e da reserva). */
+  items?: string[];
   /** Domínios escolhidos na classe "Custom" (até 3). */
   customDomains?: DomainId[];
   /** Marcadores de Esperança e Estresse do personagem. */
@@ -113,6 +157,8 @@ export interface PlayEvent {
   position: { x: number; y: number };
   /** Preferências do jogador no momento da jogada (todos veem o mesmo efeito). */
   fx: FxSettings;
+  /** Cópia da carta quando ela foi criada pelo mestre (a camada de efeitos não lê a sala). */
+  card?: CardDef;
   at: number;
 }
 

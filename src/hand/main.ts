@@ -5,8 +5,7 @@ import "../styles/trackers.css";
 import "./hand.css";
 import { countTowardLimit, getCard } from "../data/cards";
 import { domainsOf, getClass } from "../data/classes";
-import { DOMAINS } from "../data/domains";
-import { escapeHtml, renderCard } from "../shared/cardView";
+import { cardColors, escapeHtml, renderCard } from "../shared/cardView";
 import { renderKeepingScroll } from "../shared/dom";
 import { resourcesOf } from "../shared/resources";
 import { renderTracker, trackerLabel } from "../shared/resourceUi";
@@ -21,6 +20,7 @@ import {
 import {
   handAnchorFor,
   openHandPopover,
+  openLibraryModal,
   openSettingsModal,
   openSetupModal,
   openSwapModal,
@@ -53,6 +53,8 @@ const anchor: HandAnchor & { vw: number; vh: number } = {
   vh: Number(params.get("vh")) || 0,
 };
 
+type Zone = "hand" | "vault" | "items";
+
 interface View {
   role: "GM" | "PLAYER";
   myId: string;
@@ -62,8 +64,10 @@ interface View {
   expanded: boolean;
   /** Mestre: jogador cuja mão está sendo exibida. */
   gmSelected?: string;
-  /** Mestre: exibir o baralho reserva em vez da mão. */
-  gmShowVault: boolean;
+  /** Mestre: o que mostrar do jogador selecionado (mão, reserva ou itens). */
+  gmZone: Zone;
+  /** Jogador: mostrar os itens em vez das cartas da mão. */
+  showItems: boolean;
   maxWidth: number;
   /** Quantidade escolhida nos controles de valor variável (chave: carta|recurso). */
   qty: Map<string, number>;
@@ -86,17 +90,16 @@ function myState() {
 }
 
 function renderPeekCard(card: CardDef, used: boolean) {
-  const domain = DOMAINS[card.domain];
   return `
-    <div class="peek-card ${used ? "is-used" : ""}" style="--domain:${domain.color}" title="${escapeHtml(cardName(card))}">
-      <span class="peek-card__lvl">${card.level}</span>
+    <div class="peek-card ${used ? "is-used" : ""}" style="--domain:${cardColors(card).color}" title="${escapeHtml(cardName(card))}">
+      <span class="peek-card__lvl">${card.kind === "scroll" ? "✉" : card.level}</span>
       <span class="peek-card__name">${escapeHtml(cardName(card))}</span>
     </div>`;
 }
 
-function renderDeck(count: number, action: string, label: string, active = false) {
+function renderDeck(count: number, action: string, label: string, active = false, attrs = "") {
   return `
-    <button class="deck ${active ? "is-active" : ""}" data-action="${action}" title="${escapeHtml(label)}">
+    <button class="deck ${active ? "is-active" : ""}" data-action="${action}" ${attrs} title="${escapeHtml(label)}">
       <span class="deck__stack"><i></i><i></i><i></i></span>
       <strong>${count}</strong>
       <small>${escapeHtml(label)}</small>
@@ -151,27 +154,33 @@ function renderPlayer(): string {
   }
 
   const cls = getClass(state.classId);
+  const items = cardsOf(state.items ?? []);
+  const showItems = view.showItems && items.length > 0;
+  const cardsHtml = showItems
+    ? items.map((c) => renderCard(c)).join("")
+    : hand.length
+      ? hand
+          .map((c) =>
+            renderCard(c, {
+              used: Boolean(state.used[c.id]),
+              showControls: true,
+              qty: qtyOf,
+              className: "is-draggable",
+            }),
+          )
+          .join("")
+      : `<div class="hand__empty">${t("hand.emptyLong")}</div>`;
   return `
     <div class="hand-root hand">
       <div class="hand__resources">${renderResources(state, false)}</div>
-      <div class="hand__cards">
-        ${
-          hand.length
-            ? hand
-                .map((c) =>
-                  renderCard(c, {
-                    used: Boolean(state.used[c.id]),
-                    showControls: true,
-                    qty: qtyOf,
-                    className: "is-draggable",
-                  }),
-                )
-                .join("")
-            : `<div class="hand__empty">${t("hand.emptyLong")}</div>`
-        }
-      </div>
+      <div class="hand__cards ${showItems ? "hand__cards--items" : ""}">${cardsHtml}</div>
       <div class="hand__side">
         ${vaultCount ? renderDeck(vaultCount, "swap", t("hand.vault")) : ""}
+        ${
+          items.length
+            ? renderDeck(items.length, "items", showItems ? t("hand.showHand") : t("hand.items"), showItems)
+            : ""
+        }
         <div class="hand__meta">
           <strong>${escapeHtml(className(cls))}</strong>
           <span>${t("hand.level", { n: state.level })}</span>
@@ -180,7 +189,7 @@ function renderPlayer(): string {
         <button class="hand__edit" data-action="setup" title="${t("hand.editTitle")}">${t("hand.edit")}</button>
         <button class="hand__edit" data-action="settings" title="${t("hand.optionsTitle")}">${t("hand.options")}</button>
         ${renderLangToggle()}
-        ${hand.length ? `<div class="hand__hint">${t("hand.dragHint")}</div>` : ""}
+        ${hand.length && !showItems ? `<div class="hand__hint">${t("hand.dragHint")}</div>` : ""}
       </div>
     </div>`;
 }
@@ -199,10 +208,13 @@ function renderGm(): string {
       </div>`;
   }
 
+  const createBtn = `<button class="gm-create" data-action="library" title="${t("gm.createTitle")}">${t("gm.create")}</button>`;
+
   if (!states.length) {
     return `
       <div class="hand-root bar">
         <span class="muted">${t("gm.none")}</span>
+        ${createBtn}
         ${renderLangToggle()}
       </div>`;
   }
@@ -210,8 +222,11 @@ function renderGm(): string {
   const selected = states.find((s) => s.playerId === view.gmSelected) ?? states[0];
   const cls = getClass(selected.classId);
   const domains = domainsOf(selected).map((d) => domainName(d)).join(" & ");
-  const shown = cardsOf(view.gmShowVault ? selected.vault : selected.hand);
+  const zone = view.gmZone;
+  const shown = cardsOf(zone === "vault" ? selected.vault : zone === "items" ? (selected.items ?? []) : selected.hand);
   const vaultCount = cardsOf(selected.vault).length;
+  const itemCount = cardsOf(selected.items ?? []).length;
+  const emptyText = zone === "vault" ? t("gm.vaultEmpty") : zone === "items" ? t("gm.itemsEmpty") : t("gm.handEmpty");
 
   const tabs = states
     .map(
@@ -228,6 +243,7 @@ function renderGm(): string {
       <div class="gm__header">
         <div class="gm__tabs">${tabs}</div>
         <div class="gm__info">${escapeHtml(className(cls) || "?")} · ${t("gm.level", { n: selected.level })} · ${escapeHtml(domains)}</div>
+        ${createBtn}
         ${renderLangToggle()}
       </div>
       <div class="hand">
@@ -240,13 +256,20 @@ function renderGm(): string {
                     renderCard(c, { used: Boolean(selected.used[c.id]), showControls: true, readOnly: true }),
                   )
                   .join("")
-              : `<div class="hand__empty">${view.gmShowVault ? t("gm.vaultEmpty") : t("gm.handEmpty")}</div>`
+              : `<div class="hand__empty">${emptyText}</div>`
           }
         </div>
         <div class="hand__side">
           ${
-            vaultCount || view.gmShowVault
-              ? renderDeck(vaultCount, "gm-vault", view.gmShowVault ? t("gm.showHand") : t("hand.vault"), view.gmShowVault)
+            vaultCount || zone === "vault"
+              ? renderDeck(vaultCount, "gm-zone", zone === "vault" ? t("gm.showHand") : t("hand.vault"), zone === "vault",
+                  `data-zone="${zone === "vault" ? "hand" : "vault"}"`)
+              : ""
+          }
+          ${
+            itemCount || zone === "items"
+              ? renderDeck(itemCount, "gm-zone", zone === "items" ? t("gm.showHand") : t("hand.items"), zone === "items",
+                  `data-zone="${zone === "items" ? "hand" : "items"}"`)
               : ""
           }
         </div>
@@ -467,7 +490,8 @@ function isOutsideHand(x: number, y: number, margin = 0) {
 }
 
 app.addEventListener("pointerdown", (event) => {
-  if (!view || view.role !== "PLAYER" || !view.expanded || event.button !== 0) return;
+  // Itens não são jogados no mapa.
+  if (!view || view.role !== "PLAYER" || !view.expanded || view.showItems || event.button !== 0) return;
   const frameEl = (event.target as HTMLElement).closest<HTMLElement>(".hand__cards .dc-card__frame");
   const cardId = frameEl?.closest<HTMLElement>(".dc-card")?.dataset.cardId;
   if (!frameEl || !cardId) return;
@@ -603,9 +627,24 @@ async function toggleUsed(cardId: string, used: boolean) {
   await persist({ ...state, used: { ...state.used, [cardId]: used } });
 }
 
-function notify(message: string) {
-  if (LIVE) OBR.notification.show(message, "WARNING");
+function notify(message: string, variant: "WARNING" | "INFO" = "WARNING") {
+  if (LIVE) OBR.notification.show(message, variant);
   else console.warn("[preview]", message);
+}
+
+/** Pergaminho de uso único usado pelo botão "Usar": sai da mão e volta para a reserva. */
+async function consume(cardId: string) {
+  const state = myState();
+  const card = getCard(cardId);
+  if (!state || !card?.singleUse || !state.hand.includes(cardId)) return;
+  const { [cardId]: _, ...used } = state.used;
+  await persist({
+    ...state,
+    hand: state.hand.filter((id) => id !== cardId),
+    vault: [...state.vault.filter((id) => id !== cardId), cardId],
+    used,
+  });
+  notify(t("notice.scrollUsed", { card: cardName(card) }), "INFO");
 }
 
 /**
@@ -687,6 +726,17 @@ app.addEventListener("click", (event) => {
     case "settings":
       if (LIVE) openSettingsModal();
       break;
+    case "library":
+      if (LIVE) openLibraryModal();
+      else window.open("/library.html", "_blank");
+      break;
+    case "items":
+      view.showItems = !view.showItems;
+      render();
+      break;
+    case "consume":
+      if (view.role === "PLAYER") consume(cardId!);
+      break;
     case "spend":
       if (view.role === "PLAYER") spend(cardId!, resource as Resource, Number(amount));
       break;
@@ -709,11 +759,11 @@ app.addEventListener("click", (event) => {
       break;
     case "gm-tab":
       view.gmSelected = playerId;
-      view.gmShowVault = false;
+      view.gmZone = "hand";
       render();
       break;
-    case "gm-vault":
-      view.gmShowVault = !view.gmShowVault;
+    case "gm-zone":
+      view.gmZone = (target.dataset.zone as Zone) ?? "hand";
       render();
       break;
   }
@@ -759,7 +809,8 @@ async function initLive() {
     states: statesFromMetadata(metadata),
     online: new Set(players.map((p) => p.id)),
     expanded: false,
-    gmShowVault: false,
+    gmZone: "hand",
+    showItems: false,
     maxWidth: Math.max(320, vw - 32),
     qty: new Map(),
   };
@@ -806,7 +857,8 @@ function initPreview() {
     states: previewStates(),
     online: new Set([PREVIEW_PLAYER_ID]),
     expanded: new URLSearchParams(location.search).has("expanded"),
-    gmShowVault: false,
+    gmZone: "hand",
+    showItems: new URLSearchParams(location.search).has("items"),
     maxWidth: window.innerWidth - 32,
     qty: new Map(),
   };

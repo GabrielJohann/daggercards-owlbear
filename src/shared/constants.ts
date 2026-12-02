@@ -8,6 +8,8 @@ export const ACTION_SETUP_ID = `${ID}/action/setup`;
 export const HAND_POPOVER_ID = `${ID}/popover/hand`;
 export const SETUP_MODAL_ID = `${ID}/modal/setup`;
 export const SWAP_MODAL_ID = `${ID}/modal/swap`;
+export const LIBRARY_MODAL_ID = `${ID}/modal/library`;
+export const ACTION_LIBRARY_ID = `${ID}/action/library`;
 
 export const FX_MODAL_ID = `${ID}/modal/fx`;
 export const SETTINGS_MODAL_ID = `${ID}/modal/settings`;
@@ -28,6 +30,13 @@ export const HAND_BOTTOM_OFFSET = 64;
 
 /** Prefixo das chaves de metadata da sala, uma chave por jogador. */
 export const PLAYER_STATE_PREFIX = `${ID}/player/`;
+
+/** Chave da metadata da sala com as cartas criadas pelo mestre (biblioteca do mestre). */
+export const CUSTOM_CARDS_KEY = `${ID}/custom`;
+/** Prefixo dos ids das cartas criadas pelo mestre. */
+export const CUSTOM_ID_PREFIX = "x-";
+/** Tamanho máximo da metadata da sala no Owlbear Rodeo (bytes). */
+export const ROOM_METADATA_LIMIT = 16 * 1024;
 
 /** Máximo de cartas na mão. O excedente vai para o baralho reserva. */
 export const MAX_HAND = 5;
