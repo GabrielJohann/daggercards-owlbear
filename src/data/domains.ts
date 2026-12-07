@@ -9,6 +9,7 @@ export const DOMAINS: Record<DomainId, Domain> = {
   graca: { id: "graca", name: "Graça", color: "#a3306d", onColor: "#ffffff" },
   lamina: { id: "lamina", name: "Lâmina", color: "#b0272d", onColor: "#ffffff" },
   "meia-noite": { id: "meia-noite", name: "Meia-Noite", color: "#26262c", onColor: "#ffffff" },
+  pavor: { id: "pavor", name: "Pavor", color: "#4a1942", onColor: "#ffffff" },
   sabedoria: { id: "sabedoria", name: "Sabedoria", color: "#2e7a3c", onColor: "#ffffff" },
   valor: { id: "valor", name: "Valor", color: "#d86f1d", onColor: "#ffffff" },
 };
@@ -23,4 +24,5 @@ export const DOMAIN_ORDER: DomainId[] = [
   "meia-noite",
   "sabedoria",
   "valor",
+  "pavor",
 ];

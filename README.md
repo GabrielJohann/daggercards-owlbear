@@ -50,7 +50,7 @@ O manifest fica em `<url-do-host>/manifest.json`.
 | `src/shared/resources.ts` + `resourceUi.ts` | Marcadores de Esperança e Estresse (máximos configuráveis, losangos na mão) |
 | `src/fx/main.ts` + `effects.ts` | Camada transparente (modal em tela cheia que não bloqueia o mouse) com os efeitos das cartas jogadas, a carta fantasma do arrasto e a carta jogada no canto inferior direito |
 | `src/shared/storage.ts` | Leitura/gravação do estado de cada jogador na metadata da sala |
-| `src/data/cards/<domínio>.ts` | As 189 cartas de domínio (21 por domínio), uma por linha `c(nível, tipo, custo, nome, texto)` |
+| `src/data/cards/<domínio>.ts` | As 210 cartas de domínio (21 por domínio, 10 domínios — Pavor/Dread incluído), uma por linha `c(nível, tipo, custo, nome, texto)` |
 | `src/data/cards/builder.ts` | Detecta os controles da carta pelo texto ("uma vez por descanso" → Usada, "gaste N Esperança", "marque N Fadiga") |
 | `src/data/classes.ts` / `domains.ts` | Classes (provisórias) e domínios com suas cores |
 

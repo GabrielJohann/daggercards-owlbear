@@ -177,6 +177,7 @@ const pt = {
   "domain.meia-noite": "Meia-Noite",
   "domain.sabedoria": "Sabedoria",
   "domain.valor": "Valor",
+  "domain.pavor": "Pavor",
 
   // classes
   "class.bardo": "Bardo",
@@ -188,6 +189,10 @@ const pt = {
   "class.feiticeiro": "Feiticeiro",
   "class.guerreiro": "Guerreiro",
   "class.mago": "Mago",
+  "class.assassino": "Assassino",
+  "class.pugilista": "Pugilista",
+  "class.ocultista": "Ocultista",
+  "class.bruxa": "Bruxa",
   "class.custom": "Custom",
 
   // cartas criadas pelo mestre
@@ -443,6 +448,7 @@ const en: Record<StringKey, string> = {
   "domain.meia-noite": "Midnight",
   "domain.sabedoria": "Sage",
   "domain.valor": "Valor",
+  "domain.pavor": "Dread",
 
   "class.bardo": "Bard",
   "class.druida": "Druid",
@@ -453,6 +459,10 @@ const en: Record<StringKey, string> = {
   "class.feiticeiro": "Sorcerer",
   "class.guerreiro": "Warrior",
   "class.mago": "Wizard",
+  "class.assassino": "Assassin",
+  "class.pugilista": "Brawler",
+  "class.ocultista": "Warlock",
+  "class.bruxa": "Witch",
   "class.custom": "Custom",
 
   // GM-created cards

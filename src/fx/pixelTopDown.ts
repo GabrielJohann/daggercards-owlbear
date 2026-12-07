@@ -69,6 +69,7 @@ export const RAMPS = {
   ice: ["#0c1430", "#162c5c", "#1f4f94", "#2f7fcc", "#58b4ec", "#9bdcff", "#d8f4ff", "#ffffff"],
   water: ["#081830", "#0e2e5a", "#14508c", "#1c76bc", "#36a2e0", "#78ccf4", "#c4ecff", "#ffffff"],
   electric: ["#0a0f2e", "#172a78", "#2550d0", "#3f8cff", "#7cc8ff", "#c8f0ff", "#f0fbff", "#ffffff"],
+  dread: ["#0d050c", "#24081e", "#4a0f36", "#7a1a52", "#b02a6e", "#e0569a", "#f5a6cc", "#ffffff"],
   poison: ["#0e1408", "#1e2c0c", "#355010", "#4f7a14", "#76a81c", "#a6d63a", "#d8f484", "#f8ffe0"],
 };
 
@@ -843,6 +844,12 @@ export const DOMAIN_VARIANTS: Record<DomainId, DomainVariant[]> = {
   "meia-noite": [{ effect: "shadow-tendrils" }, { effect: "void" }, { effect: "shadows" }, { effect: "poison" }],
   falange: [{ effect: "ground-slam", palette: RAMPS.grey }, { effect: "shockwave" }, { effect: "crit-hit", palette: RAMPS.grey }],
   valor: [{ effect: "sunburst", palette: RAMPS.orange }, { effect: "shield" }, { effect: "ground-slam" }, { effect: "fire" }],
+  pavor: [
+    { effect: "shadow-tendrils", palette: RAMPS.dread },
+    { effect: "void", palette: RAMPS.dread },
+    { effect: "shadows", palette: RAMPS.dread },
+    { effect: "fire", palette: RAMPS.dread },
+  ],
 };
 
 /** Id de variação salvo nas preferências: "<efeito>" (a cor padrão vem da lista do domínio). */

@@ -33,6 +33,7 @@ export const DOMAIN_PALETTES: Record<DomainId, Palette> = {
   "meia-noite": { main: "#9d6bff", light: "#d9c4ff", deep: "#2a1747" },
   sabedoria: { main: "#4cc35a", light: "#a6eda0", deep: "#2f7a3c" },
   valor: { main: "#ff8a2a", light: "#ffd29a", deep: "#c0561a" },
+  pavor: { main: "#d0377e", light: "#f5b0d0", deep: "#3a0a2a" },
 };
 
 // ---------------------------------------------------------------------------
@@ -656,6 +657,8 @@ const RECIPES: Record<DomainId, Recipe> = {
   graca,
   lamina,
   "meia-noite": meiaNoite,
+  // Pavor: a mesma névoa sombria da Meia-Noite, nas cores do domínio.
+  pavor: meiaNoite,
   sabedoria,
   valor,
 };

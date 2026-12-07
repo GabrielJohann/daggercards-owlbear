@@ -6,6 +6,7 @@ export type DomainId =
   | "graca"
   | "lamina"
   | "meia-noite"
+  | "pavor"
   | "sabedoria"
   | "valor";
 

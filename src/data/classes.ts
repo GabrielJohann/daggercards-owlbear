@@ -18,6 +18,10 @@ export const CLASSES: CharacterClass[] = [
   { id: "feiticeiro", name: "Feiticeiro", domains: ["arcano", "meia-noite"] },
   { id: "guerreiro", name: "Guerreiro", domains: ["lamina", "falange"] },
   { id: "mago", name: "Mago", domains: ["codice", "esplendor"] },
+  { id: "assassino", name: "Assassino", domains: ["lamina", "meia-noite"] },
+  { id: "pugilista", name: "Pugilista", domains: ["falange", "valor"] },
+  { id: "ocultista", name: "Ocultista", domains: ["graca", "pavor"] },
+  { id: "bruxa", name: "Bruxa", domains: ["sabedoria", "pavor"] },
   { id: CUSTOM_CLASS_ID, name: "Custom", domains: [] },
 ];
 
